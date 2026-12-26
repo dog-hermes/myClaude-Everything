@@ -16,6 +16,8 @@ function save() {
   } catch {} // Ohne Speicher lebt der Garten nur bis zum Neuladen.
 }
 
+// Ein Garten aus einem Link wird nur angezeigt. Der eigene bleibt unberührt.
+const shared = Share.decode(location.hash);
 const words = load();
 const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
 
@@ -42,11 +44,12 @@ function addPlant(word, fresh) {
     save();
     item.remove();
     $("status").textContent = `${word} ist ausgegraben.`;
-    $("empty").hidden = words.length > 0;
+    refresh();
     $("word").focus();
   });
 
-  item.append(label, remove);
+  item.append(label);
+  if (!shared) item.append(remove);
   $("garden").append(item);
   return item;
 }
@@ -69,10 +72,59 @@ $("form").addEventListener("submit", (event) => {
     item = addPlant(word, true);
     $("status").textContent = describe(word);
   }
-  $("empty").hidden = true;
+  refresh();
   $("word").value = "";
   item.scrollIntoView({ block: "nearest", inline: "center" });
 });
 
-words.forEach((word) => addPlant(word, false));
-$("empty").hidden = words.length > 0;
+// Nach jeder Änderung: ein schon angezeigter Link wäre veraltet.
+function refresh() {
+  $("empty").hidden = words.length > 0;
+  $("share").hidden = words.length === 0;
+  $("link-box").hidden = true;
+}
+
+$("share").addEventListener("click", async () => {
+  const link = location.href.split("#")[0] + Share.encode(words);
+  $("link").value = link;
+  $("link-box").hidden = false;
+  $("link").select();
+
+  let message = "Kopiere den Link unten und verschick ihn.";
+  try {
+    await navigator.clipboard.writeText(link);
+    message = "Link kopiert.";
+  } catch {} // Kein Zugriff auf die Zwischenablage: Der Link steht markiert im Feld.
+  if (words.length > Share.MAX_WORDS) message += ` Er enthält die ersten ${Share.MAX_WORDS} Pflanzen.`;
+  if (location.protocol === "file:") {
+    message += " Er funktioniert nur auf diesem Gerät, weil die Seite hier als Datei geöffnet ist.";
+  }
+  $("status").textContent = message;
+});
+
+function openOwnGarden() {
+  history.replaceState(null, "", location.pathname + location.search);
+  location.reload();
+}
+
+$("own").addEventListener("click", openOwnGarden);
+$("adopt").addEventListener("click", () => {
+  const known = new Set(words.map(Plant.normalize));
+  words.push(...shared.filter((word) => !known.has(Plant.normalize(word))));
+  save();
+  openOwnGarden();
+});
+
+// Wird bei offener Seite ein anderer Link eingefügt, ändert sich nur der Teil hinter dem #.
+addEventListener("hashchange", () => location.reload());
+
+(shared ?? words).forEach((word) => addPlant(word, false));
+if (shared) {
+  $("form").hidden = true;
+  $("shared").hidden = false;
+} else {
+  refresh();
+  if (location.hash.startsWith("#garten=")) {
+    $("status").textContent = "In diesem Link steckt kein lesbarer Garten. Hier ist deiner.";
+  }
+}

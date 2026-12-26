@@ -15,14 +15,25 @@
       <label for="word">Wort</label>
       <input id="word" maxlength="24" autocomplete="off" placeholder="z. B. dein Name">
       <button>Pflanzen</button>
+      <button type="button" id="share" class="quiet">Garten teilen</button>
     </form>
+    <div id="shared" hidden>
+      <p>Diesen Garten hat jemand mit dir geteilt.</p>
+      <button type="button" id="adopt">In meinen Garten übernehmen</button>
+      <button type="button" id="own" class="quiet">Zu meinem Garten</button>
+    </div>
     <p id="status" role="status"></p>
+    <p id="link-box" hidden>
+      <label for="link">Link</label>
+      <input id="link" readonly>
+    </p>
   </header>
   <main>
     <p id="empty" hidden>Das Beet ist leer. Pflanze oben dein erstes Wort.</p>
     <ul id="garden" aria-label="Gepflanzte Wörter" tabindex="0"></ul>
   </main>
   <script src="plant.js"></script>
+  <script src="share.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
