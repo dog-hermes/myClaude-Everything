@@ -1,0 +1,14 @@
+# Zugangsdaten
+.env
+.env.*
+!.env.example
+
+# Abhängigkeiten und Build-Ausgaben
+node_modules/
+dist/
+.venv/
+__pycache__/
+
+# Lokale Einstellungen
+.claude/settings.local.json
+.DS_Store
