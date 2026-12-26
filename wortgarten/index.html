@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wortgarten</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Wortgarten</h1>
+    <p>Jedes Wort wächst zu einer eigenen Pflanze. Lange Wörter werden hoch, Vokale blühen, Konsonanten treiben Blätter.</p>
+    <form id="form">
+      <label for="word">Wort</label>
+      <input id="word" maxlength="24" autocomplete="off" placeholder="z. B. dein Name">
+      <button>Pflanzen</button>
+    </form>
+    <p id="status" role="status"></p>
+  </header>
+  <main>
+    <p id="empty" hidden>Das Beet ist leer. Pflanze oben dein erstes Wort.</p>
+    <ul id="garden" aria-label="Gepflanzte Wörter" tabindex="0"></ul>
+  </main>
+  <script src="plant.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
